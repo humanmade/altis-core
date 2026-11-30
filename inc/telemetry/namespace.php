@@ -82,9 +82,12 @@ function initialize() : bool {
 		return $initialized;
 	}
 
-	// Connect. Keep retries short as they block the current request (limits apply from analytics-php 3.9).
+	// Connect. The queue uploads at shutdown, so keep timeouts and retries short as they hold the PHP worker.
 	Segment::init( get_segment_id(), [
+		'curl_timeout' => 5,
+		'curl_connecttimeout' => 2,
 		'retry_count' => 2,
+		// Safety net only: two retries back off for 1.5s in total.
 		'max_total_backoff_duration' => 5,
 		'max_rate_limit_duration' => 5,
 	] );
